@@ -1,0 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { --ink:#101827; --muted:#697586; --line:#e5e9f0; --canvas:#f5f7fb; --surface:#fff; --blue:#4058dc; --blue-soft:#edf0ff; --green:#1f9d68; --amber:#b87816; --shadow:0 16px 40px rgba(16,24,39,.06); }
+* { box-sizing:border-box; } body { margin:0; font-family:'Manrope',sans-serif; background:var(--canvas); color:var(--ink); -webkit-font-smoothing:antialiased; } button,input { font:inherit; } button { cursor:pointer; } .dark body { --ink:#edf2fb; --muted:#9da9bb; --line:#273244; --canvas:#0c111b; --surface:#121927; --blue-soft:#1b2545; --shadow:0 16px 40px rgba(0,0,0,.22); }
