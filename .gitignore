@@ -83,3 +83,16 @@ android-sdk/
 
 # overlay black-box crash/user-report dumps — session data, never history
 **/.emergent/recordings/
+
+# Local environment secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Keep example environment templates tracked
+!.env.example
+!**/.env.example
+
+# Local frontend build output
+/frontend/build/
