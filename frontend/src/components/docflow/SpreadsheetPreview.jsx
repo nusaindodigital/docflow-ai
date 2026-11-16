@@ -10,7 +10,7 @@ const TABS = [
   { id: "exceptions", label: "Processing Exceptions", source: "exceptions" },
 ];
 const HIDDEN = new Set(["Upload Group ID", "Upload Group"]);
-const MONEY = new Set(["Subtotal", "Tax", "Total", "Unit price", "Line total"]);
+const MONEY = new Set(["Subtotal", "Tax", "Total", "Unit price", "Line total", "Shipping", "Discount"]);
 
 const Cell = ({ value, flag, money }) => {
   if (flag === "missing") return <td className="cell-missing">Missing</td>;

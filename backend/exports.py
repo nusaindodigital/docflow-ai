@@ -10,12 +10,22 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 from extraction import FIELD_ORDER, LABELS
 
-DOC_HEADERS = ["Document ID", "Upload Group ID", "Upload Group", "Original filename", "Relative path", "File type", "Pages", "Document type", "Status", *[LABELS[n] for n in FIELD_ORDER], "Line items", "Missing required fields", "Uncertain fields", "Failure reason", "Recommended action"]
+DOC_HEADERS = ["Document ID", "Upload Group ID", "Upload Group", "Original filename", "Relative path", "File type", "Pages", "Document type", "Status", *[LABELS[n] for n in FIELD_ORDER], "Line items", "Missing required fields", "Uncertain fields", "Failure reason", "Recommended action", "Shipping", "Discount", "Tax components", "Tax treatment", "Detected country", "Order date", "Detected language"]
 FIELD_HEADERS = ["Document ID", "Original filename", "Upload Group", "Field", "Required", "Raw value", "Normalized value", "Data type", "Validation status", "Validation note", "Source page", "Source evidence", "Extraction method"]
-ITEM_HEADERS = ["Document ID", "Original filename", "Upload Group", "Line #", "Description", "Quantity", "Unit price", "Line total", "Validation status", "Validation note", "Source page", "Source evidence"]
+ITEM_HEADERS = ["Document ID", "Original filename", "Upload Group", "Line #", "Description", "Quantity", "Unit price", "Line total", "Validation status", "Validation note", "Source page", "Source evidence", "Currency", "Details"]
 EXCEPTION_HEADERS = ["Document ID", "Original filename", "Relative path", "Upload Group", "Document status", "Exception type", "Field", "Severity", "Reason", "Recommended action"]
 STATUS_SHEETS = [("Successful Documents", "success"), ("Partial Documents", "partial"), ("Failed Documents", "failed")]
-MONEY = {"Subtotal", "Tax", "Total", "Unit price", "Line total"}
+MONEY = {"Subtotal", "Tax", "Total", "Unit price", "Line total", "Shipping", "Discount"}
+EXTRA_KEYS = ("tax_components", "tax_treatment", "charges", "dates", "order_date", "locale", "language", "engine")
+
+
+def charge_value(a: dict, kind: str):
+    return next((c["normalized_value"] for c in a.get("charges") or [] if c["charge_type"] == kind), None)
+
+
+def tax_summary(a: dict) -> str | None:
+    parts = [f"{c['tax_type']}{' ' + c['rate_raw'] if c.get('rate_raw') else ''}: {format(c['amount'], '.2f') if c['amount'] is not None else c['amount_raw']}" + ("" if c["counted"] else " (not counted)") for c in a.get("tax_components") or []]
+    return "; ".join(parts) or None
 FILLS = {"missing": PatternFill("solid", fgColor="FDE2C4"), "uncertain": PatternFill("solid", fgColor="FFF4B8")}
 
 
@@ -72,11 +82,11 @@ def build_datasets(group: dict, counts: dict, docs: list[dict], include_supplier
             values.append(f.get("normalized_value") if f else None)
             if f and f["validation_status"] in FILLS: flags[LABELS[name]] = f["validation_status"]
         base = [d["id"], group["id"], group["name"]]
-        documents.append(row([*base, d["original_name"], d.get("relative_path"), d.get("file_type"), d.get("page_count", 0), a.get("document_type"), d["status"], *values, len(a.get("line_items", [])), ", ".join(LABELS[n] for n in a.get("missing_required", [])), ", ".join(LABELS[n] for n in a.get("uncertain_fields", [])), a.get("failure_reason"), a.get("recommended_action")], flags, d["status"]))
+        documents.append(row([*base, d["original_name"], d.get("relative_path"), d.get("file_type"), d.get("page_count", 0), a.get("document_type"), d["status"], *values, len(a.get("line_items", [])), ", ".join(LABELS[n] for n in a.get("missing_required", [])), ", ".join(LABELS[n] for n in a.get("uncertain_fields", [])), a.get("failure_reason"), a.get("recommended_action"), charge_value(a, "shipping"), charge_value(a, "discount"), tax_summary(a), a.get("tax_treatment"), (a.get("locale") or {}).get("country_name"), (a.get("order_date") or {}).get("normalized_value"), ", ".join(l["name"] for l in (a.get("language") or {}).get("languages", [])) or None], flags, d["status"]))
         for f in a.get("fields", []):
             fields.append(row([d["id"], d["original_name"], group["name"], f["label"], "Yes" if f["required"] else "No", f["raw_value"], f["normalized_value"], f["data_type"], f["validation_status"], f.get("validation_note"), f["source_page"], f["source_excerpt"], f["extraction_method"]], {"Normalized value": f["validation_status"]} if f["validation_status"] in FILLS else {}, d["status"]))
         for i in a.get("line_items", []):
-            items.append(row([d["id"], d["original_name"], group["name"], i["line_number"], i["description"], i["quantity"], i["unit_price"], i["line_total"], i["validation_status"], i.get("validation_note"), i["source_page"], i["source_excerpt"]], {"Line total": "uncertain"} if i["validation_status"] == "uncertain" else {}, d["status"]))
+            items.append(row([d["id"], d["original_name"], group["name"], i["line_number"], i["description"], i["quantity"], i["unit_price"], i["line_total"], i["validation_status"], i.get("validation_note"), i["source_page"], i["source_excerpt"], i.get("currency"), "; ".join(i.get("details") or []) or None], {"Line total": "uncertain"} if i["validation_status"] == "uncertain" else {}, d["status"]))
         for e in a.get("exceptions", []):
             exceptions.append(row([d["id"], d["original_name"], d.get("relative_path"), group["name"], d["status"], e["exception_type"], LABELS.get(e["field"], e["field"]), e["severity"], e["reason"], e["recommended_action"]], {}, d["status"]))
     overview = [["Upload Group", group["name"]], ["Upload Group ID", group["id"]], ["Created", group["created_at"]], ["Exported at", datetime.now(timezone.utc).isoformat()],
@@ -131,7 +141,7 @@ def to_csv(dataset: dict) -> bytes:
 def to_json(group: dict, counts: dict, docs: list[dict]) -> bytes:
     payload = {"upload_group": {**group, "counts": counts}, "exported_at": datetime.now(timezone.utc).isoformat(), "documents": [{
         "document_id": d["id"], "upload_group_id": group["id"], "original_filename": d["original_name"], "relative_path": d.get("relative_path"), "file_type": d.get("file_type"), "pages": d.get("page_count", 0), "status": d["status"],
-        **{k: (d.get("analysis") or {}).get(k) for k in ("document_type", "fields", "line_items", "exceptions", "missing_required", "uncertain_fields", "failure_reason", "recommended_action", "evidence")}} for d in docs]}
+        **{k: (d.get("analysis") or {}).get(k) for k in ("document_type", "fields", "line_items", "exceptions", "missing_required", "uncertain_fields", "failure_reason", "recommended_action", "evidence", *EXTRA_KEYS)}} for d in docs]}
     return json.dumps(payload, indent=2, default=str).encode("utf-8")
 
 
