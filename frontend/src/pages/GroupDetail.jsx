@@ -53,7 +53,7 @@ export default function GroupDetail({ groupId, onBack, onOpenDocument, refreshKe
   }, [groupId]);
   useEffect(() => { load(); }, [load, refreshKey]);
   const waitingEmail = group?.upload_complete && (!group.notification || group.notification.status === "sending") && group.counts.total > 0;
-  useEffect(() => { if (group?.counts?.processing_status !== "processing" && !waitingEmail) return; const t = setTimeout(load, 2500); return () => clearTimeout(t); }, [group, load]);
+  useEffect(() => { if (group?.counts?.processing_status !== "processing" && !waitingEmail) return; const t = setTimeout(load, 2500); return () => clearTimeout(t); }, [group, load, waitingEmail]);
   if (!group) return <div className="page-body"><p className="muted">Loading upload group…</p></div>;
   const c = group.counts;
   return (
