@@ -22,8 +22,8 @@
 <body>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="DocFlow home"><span class="brand-icon">D</span><span>docflow</span></a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
-    <nav class="nav" aria-label="Main navigation">
+    <button type="button" class="menu-toggle" aria-label="Open navigation" aria-controls="main-navigation" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav" id="main-navigation" aria-label="Main navigation">
       <a href="#features">Features</a><a href="#workflow">How it works</a><a href="#audience">Who it's for</a><a href="#trust">Our approach</a>
     </nav>
     <div class="header-actions"><a class="login-link" href="https://app.docflow.id">Log in</a><a class="button button-small" href="https://app.docflow.id">Open DocFlow <span>↗</span></a></div>
@@ -38,7 +38,7 @@
         <div class="hero-actions"><a class="button" href="https://app.docflow.id">Get started <span>↗</span></a><a class="text-link" href="#workflow">See how it works <span>↓</span></a></div>
         <div class="hero-note"><span class="check">✓</span> Built for text-based PDF invoices · Review before you export</div>
       </div>
-      <div class="hero-visual" aria-label="Illustration of invoice files becoming structured data">
+      <div class="hero-visual" role="img" aria-label="Illustration showing invoice PDF files processed into successful, partial, and failed results, with XLSX, CSV, JSON, and ZIP export options">
         <div class="visual-glow"></div>
         <div class="floating-label label-top">YOUR DOCUMENT WORKFLOW</div>
         <div class="flow-card input-card">
@@ -61,14 +61,14 @@
       </div>
     </section>
 
-    <section class="proof-strip"><div><strong>Batch-ready</strong><span>Work with multiple invoice files</span></div><div><strong>Clear status</strong><span>See the result for each document</span></div><div><strong>Spreadsheet-ready</strong><span>Export structured results to CSV</span></div></section>
+    <section class="proof-strip"><div><strong>Batch-ready</strong><span>Work with multiple invoice files</span></div><div><strong>Clear status</strong><span>See the result for each document</span></div><div><strong>Flexible exports</strong><span>Choose XLSX, CSV, JSON, or ZIP</span></div></section>
 
     <section class="section section-wrap" id="features">
       <div class="section-heading"><div><div class="eyebrow">A MORE ORGANIZED WORKFLOW</div><h2>Less file handling.<br><em>More clarity in your data.</em></h2></div><p>Invoice processing should not leave you guessing what worked and what needs attention. DocFlow keeps each document's result visible throughout the workflow.</p></div>
       <div class="feature-grid">
         <article class="feature-card feature-large"><div class="feature-number">01 / BATCH UPLOAD</div><div class="feature-art upload-art"><div class="upload-cloud">↑</div><div class="upload-chip">PDF files</div><div class="upload-chip chip-two">Folder</div><div class="upload-chip chip-three">ZIP archive</div></div><h3>Bring invoice batches together</h3><p>Upload individual PDF files, a folder of PDFs, or a ZIP archive. Keep related documents organized as one upload group.</p></article>
         <article class="feature-card"><div class="feature-number">02 / DOCUMENT REVIEW</div><div class="mini-review"><div class="mini-line long"></div><div class="mini-line"></div><div class="mini-line short"></div><div class="mini-status"><span>● Success</span><span>● Partial</span><span>● Failed</span></div></div><h3>Know what needs attention</h3><p>See a separate processing status for every document, with reasons when a result is incomplete or cannot be read.</p></article>
-        <article class="feature-card"><div class="feature-number">03 / DATA EXPORT</div><div class="export-art"><div class="sheet"><div class="sheet-title">INVOICE DATA</div><div class="sheet-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="csv-badge">CSV ↓</div></div><h3>Move results into your workflow</h3><p>Export structured results in XLSX, CSV, JSON, or ZIP formats and continue working with your existing tools.</p></article>
+        <article class="feature-card"><div class="feature-number">03 / DATA EXPORT</div><div class="export-art"><div class="sheet"><div class="sheet-title">INVOICE DATA</div><div class="sheet-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="csv-badge">4 FORMATS ↓</div></div><h3>Move results into your workflow</h3><p>Export structured results in XLSX, CSV, JSON, or ZIP formats and continue working with your existing tools.</p></article>
       </div>
     </section>
 
