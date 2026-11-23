@@ -8,13 +8,6 @@ on:
       - "backend/**"
       - "frontend/**"
       - ".github/workflows/product-readiness.yml"
-  push:
-    branches:
-      - feat/product-readiness-phase1
-    paths:
-      - "backend/**"
-      - "frontend/**"
-      - ".github/workflows/product-readiness.yml"
 
 permissions:
   contents: read
@@ -33,7 +26,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install test runner
-        run: python -m pip install --upgrade pip pytest
+        run: python -m pip install --upgrade pip pytest pytest-xdist
 
       - name: Run isolated upload limit tests
         working-directory: backend
