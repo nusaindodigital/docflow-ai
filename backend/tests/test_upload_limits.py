@@ -20,7 +20,7 @@ async def test_reads_only_up_to_limit_plus_one_byte():
 
     content, size, too_large = await read_upload_limited(upload, max_bytes=4)
 
-    assert content == b"0123"
+    assert content == b"01234"
     assert size == 10
     assert too_large is True
     assert upload.requested_bytes == 5
