@@ -1,4 +1,4 @@
-import pytest
+import asyncio
 
 from upload_limits import read_upload_limited
 
@@ -14,11 +14,10 @@ class FakeUpload:
         return self.content[:limit]
 
 
-@pytest.mark.asyncio
-async def test_reads_only_up_to_limit_plus_one_byte():
+def test_reads_only_up_to_limit_plus_one_byte():
     upload = FakeUpload(b"0123456789", size=10)
 
-    content, size, too_large = await read_upload_limited(upload, max_bytes=4)
+    content, size, too_large = asyncio.run(read_upload_limited(upload, max_bytes=4))
 
     assert content == b"01234"
     assert size == 10
@@ -26,11 +25,10 @@ async def test_reads_only_up_to_limit_plus_one_byte():
     assert upload.requested_bytes == 5
 
 
-@pytest.mark.asyncio
-async def test_accepts_file_at_exact_limit():
+def test_accepts_file_at_exact_limit():
     upload = FakeUpload(b"1234", size=4)
 
-    content, size, too_large = await read_upload_limited(upload, max_bytes=4)
+    content, size, too_large = asyncio.run(read_upload_limited(upload, max_bytes=4))
 
     assert content == b"1234"
     assert size == 4
@@ -38,11 +36,10 @@ async def test_accepts_file_at_exact_limit():
     assert upload.requested_bytes == 5
 
 
-@pytest.mark.asyncio
-async def test_uses_read_length_when_upload_size_is_unavailable():
+def test_uses_read_length_when_upload_size_is_unavailable():
     upload = FakeUpload(b"12345")
 
-    content, size, too_large = await read_upload_limited(upload, max_bytes=4)
+    content, size, too_large = asyncio.run(read_upload_limited(upload, max_bytes=4))
 
     assert content == b"12345"
     assert size == 5
@@ -50,11 +47,10 @@ async def test_uses_read_length_when_upload_size_is_unavailable():
     assert upload.requested_bytes == 5
 
 
-@pytest.mark.asyncio
-async def test_reports_empty_file_without_exceeding_limit():
+def test_reports_empty_file_without_exceeding_limit():
     upload = FakeUpload(b"", size=0)
 
-    content, size, too_large = await read_upload_limited(upload, max_bytes=4)
+    content, size, too_large = asyncio.run(read_upload_limited(upload, max_bytes=4))
 
     assert content == b""
     assert size == 0
