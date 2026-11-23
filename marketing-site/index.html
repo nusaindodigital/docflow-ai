@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f8f5">
   <title>DocFlow — Invoice to Data, Simplified</title>
-  <meta name="description" content="Turn batches of invoice PDFs into structured, reviewable data. Process documents, check individual results, and export spreadsheet-ready CSV files with DocFlow.">
+  <meta name="description" content="Turn batches of invoice PDFs into structured, reviewable data. Process documents, check individual results, and export spreadsheet-ready results in XLSX, CSV, JSON, or ZIP formats with DocFlow.">
   <link rel="canonical" href="https://docflow.id/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="DocFlow — Invoice to Data, Simplified">
@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"DocFlow","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"A workflow for processing batches of invoice PDFs into structured, reviewable data and CSV exports.","url":"https://docflow.id"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"DocFlow","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"A workflow for processing batches of invoice PDFs into structured, reviewable data and XLSX, CSV, JSON, or ZIP exports.","url":"https://docflow.id"}
   </script>
 </head>
 <body>
@@ -53,9 +53,9 @@
           <div class="output-head"><span class="sheet-icon">▦</span><div><strong>Structured results</strong><small>Document review</small></div><span class="status-pill">3 documents</span></div>
           <div class="table-head"><span>DOCUMENT</span><span>STATUS</span></div>
           <div class="result-row"><span>invoice-1048</span><span class="status-ok">● Success</span></div>
-          <div class="result-row"><span>invoice-1049</span><span class="status-review">● Review</span></div>
-          <div class="result-row"><span>invoice-1050</span><span class="status-ok">● Success</span></div>
-          <div class="export-strip"><span>↓</span> Export results as CSV</div>
+          <div class="result-row"><span>invoice-1049</span><span class="status-partial">● Partial</span></div>
+          <div class="result-row"><span>invoice-1050</span><span class="status-failed">● Failed</span></div>
+          <div class="export-strip"><span>↓</span> Export as XLSX · CSV · JSON · ZIP</div>
         </div>
         <div class="floating-label label-bottom">UPLOAD → PROCESS → REVIEW → EXPORT</div>
       </div>
@@ -68,7 +68,7 @@
       <div class="feature-grid">
         <article class="feature-card feature-large"><div class="feature-number">01 / BATCH UPLOAD</div><div class="feature-art upload-art"><div class="upload-cloud">↑</div><div class="upload-chip">PDF files</div><div class="upload-chip chip-two">Folder</div><div class="upload-chip chip-three">ZIP archive</div></div><h3>Bring invoice batches together</h3><p>Upload individual PDF files, a folder of PDFs, or a ZIP archive. Keep related documents organized as one upload group.</p></article>
         <article class="feature-card"><div class="feature-number">02 / DOCUMENT REVIEW</div><div class="mini-review"><div class="mini-line long"></div><div class="mini-line"></div><div class="mini-line short"></div><div class="mini-status"><span>● Success</span><span>● Partial</span><span>● Failed</span></div></div><h3>Know what needs attention</h3><p>See a separate processing status for every document, with reasons when a result is incomplete or cannot be read.</p></article>
-        <article class="feature-card"><div class="feature-number">03 / DATA EXPORT</div><div class="export-art"><div class="sheet"><div class="sheet-title">INVOICE DATA</div><div class="sheet-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="csv-badge">CSV ↓</div></div><h3>Move results into your workflow</h3><p>Export structured results as CSV and continue working with your spreadsheet tools.</p></article>
+        <article class="feature-card"><div class="feature-number">03 / DATA EXPORT</div><div class="export-art"><div class="sheet"><div class="sheet-title">INVOICE DATA</div><div class="sheet-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="csv-badge">CSV ↓</div></div><h3>Move results into your workflow</h3><p>Export structured results in XLSX, CSV, JSON, or ZIP formats and continue working with your existing tools.</p></article>
       </div>
     </section>
 
@@ -78,7 +78,7 @@
         <article class="step"><span class="step-index">01</span><div><h3>Upload</h3><p>Add PDF invoices individually, by folder, or in a ZIP archive.</p></div><span class="step-symbol">↑</span></article>
         <article class="step"><span class="step-index">02</span><div><h3>Process</h3><p>DocFlow reads supported text-based PDFs and checks available invoice information.</p></div><span class="step-symbol">⌘</span></article>
         <article class="step"><span class="step-index">03</span><div><h3>Review</h3><p>Check each document's status and identify results that need attention.</p></div><span class="step-symbol">◎</span></article>
-        <article class="step"><span class="step-index">04</span><div><h3>Export</h3><p>Download structured results as CSV for your next spreadsheet workflow.</p></div><span class="step-symbol">↓</span></article>
+        <article class="step"><span class="step-index">04</span><div><h3>Export</h3><p>Download structured results as XLSX, CSV, JSON, or a ZIP package for your next workflow.</p></div><span class="step-symbol">↓</span></article>
       </div>
     </div></section>
 
