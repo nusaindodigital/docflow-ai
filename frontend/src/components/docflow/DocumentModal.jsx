@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Columns2, ExternalLink, FileText, RefreshCcw, X } from "lucide-react";
 import { errorText, formatBytes, formatDate, formatValue, get, openOriginal, post } from "@/lib/api";
 import { Status } from "./Status";
@@ -45,10 +45,10 @@ const Exceptions = ({ list }) => (
 export const DocumentModal = ({ documentId, onClose, onChanged }) => {
   const [doc, setDoc] = useState(null);
   const [error, setError] = useState("");
-  const load = () => get(`/documents/${documentId}`).then(setDoc).catch(err => setError(errorText(err)));
-  useEffect(() => { load(); }, [documentId]);
+  const load = useCallback(() => get(`/documents/${documentId}`).then(setDoc).catch(err => setError(errorText(err))), [documentId]);
+  useEffect(() => { load(); }, [load]);
   useEffect(() => { const onKey = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [onClose]);
-  useEffect(() => { if (!doc || !["queued", "processing"].includes(doc.status)) return; const t = setTimeout(load, 2000); return () => clearTimeout(t); }, [doc]);
+  useEffect(() => { if (!doc || !["queued", "processing"].includes(doc.status)) return; const t = setTimeout(load, 2000); return () => clearTimeout(t); }, [doc, load]);
   const retry = async () => { try { await post(`/documents/${documentId}/retry`, {}); await load(); onChanged?.(); } catch (err) { setError(errorText(err)); } };
   const [opening, setOpening] = useState(false);
   const viewOriginal = async () => { setOpening(true); setError(""); try { await openOriginal(documentId, doc.original_name, doc.file_type); } catch (err) { setError(err.message); } finally { setOpening(false); } };

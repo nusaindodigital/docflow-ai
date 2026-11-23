@@ -1,0 +1,66 @@
+name: Product readiness
+
+on:
+  pull_request:
+    branches:
+      - emergent-enhancements
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - ".github/workflows/product-readiness.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-upload-limit-tests:
+    name: Backend upload limit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test runner
+        run: python -m pip install --upgrade pip pytest pytest-xdist
+
+      - name: Run isolated upload limit tests
+        working-directory: backend
+        run: python -m pytest -o addopts= -q tests/test_upload_limits.py
+
+  frontend-upload-tests-and-build:
+    name: Frontend upload tests and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+
+      - name: Install Yarn Classic
+        run: npm install --global yarn@1.22.22
+
+      - name: Install locked frontend dependencies
+        run: yarn install --frozen-lockfile --non-interactive
+
+      - name: Run upload file rule tests
+        env:
+          CI: "true"
+        run: yarn test --watchAll=false --runInBand src/components/docflow/uploadRules.test.js
+
+      - name: Build production frontend
+        env:
+          CI: "true"
+        run: yarn build

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FileText, RefreshCcw } from "lucide-react";
 import { get } from "@/lib/api";
 import { Status } from "@/components/docflow/Status";
@@ -9,8 +9,8 @@ export default function LibraryView({ onOpenDocument, refreshKey }) {
   const [docs, setDocs] = useState([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
-  const load = () => get("/documents", { search, status }).then(setDocs);
-  useEffect(() => { const t = setTimeout(load, 200); return () => clearTimeout(t); }, [search, status, refreshKey]);
+  const load = useCallback(() => get("/documents", { search, status }).then(setDocs), [search, status]);
+  useEffect(() => { const t = setTimeout(load, 200); return () => clearTimeout(t); }, [load, refreshKey]);
   return (
     <div className="page-body">
       <div className="library-toolbar">

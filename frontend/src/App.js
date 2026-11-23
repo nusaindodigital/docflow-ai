@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { BrowserRouter } from "react-router-dom";
 import { Layers, LayoutDashboard, Library, LogOut, Moon, Settings2, UploadCloud, WalletCards } from "lucide-react";
@@ -25,12 +25,12 @@ function AppShell({ session, onLogout }) {
   const [active, setActive] = useState(linkedGroup ? "groups" : "overview"); const [groupId, setGroupId] = useState(linkedGroup); const [dark, setDark] = useState(false);
   const [dashboard, setDashboard] = useState(null); const [groups, setGroups] = useState([]); const [usage, setUsage] = useState(null);
   const [docId, setDocId] = useState(null); const [uploadOpen, setUploadOpen] = useState(false); const [refreshKey, setRefreshKey] = useState(0); const [bulkResult, setBulkResult] = useState(null);
-  const load = async () => { const [d, g, u] = await Promise.all([get("/dashboard"), get("/upload-groups"), get("/usage")]); setDashboard(d); setGroups(g); setUsage(u); };
-  useEffect(() => { load().catch(err => err.response?.status === 401 && onLogout()); }, [active, groupId, refreshKey]);
+  const load = useCallback(async () => { const [d, g, u] = await Promise.all([get("/dashboard"), get("/upload-groups"), get("/usage")]); setDashboard(d); setGroups(g); setUsage(u); }, []);
+  useEffect(() => { load().catch(err => err.response?.status === 401 && onLogout()); }, [active, groupId, refreshKey, load, onLogout]);
   const processing = (dashboard?.metrics?.queued || 0) + (dashboard?.metrics?.processing || 0) > 0;
-  useEffect(() => { if (!processing) return; const t = setTimeout(load, 3000); return () => clearTimeout(t); }, [dashboard]);
+  useEffect(() => { if (!processing) return; const t = setTimeout(load, 3000); return () => clearTimeout(t); }, [dashboard, processing, load]);
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
-  useEffect(() => { if (linkedGroup) window.history.replaceState(null, "", window.location.pathname); }, []);
+  useEffect(() => { if (linkedGroup) window.history.replaceState(null, "", window.location.pathname); }, [linkedGroup]);
   const go = (id) => { setActive(id); setGroupId(null); };
   const openGroup = (id) => { setActive("groups"); setGroupId(id); };
   const title = groupId ? "Upload group" : NAV.find(x => x.id === active)?.label;
@@ -53,7 +53,7 @@ function AppShell({ session, onLogout }) {
 function Root() {
   const [session, setSession] = useState(null); const [checking, setChecking] = useState(true);
   useEffect(() => { if (!localStorage.getItem("docflow_token")) return setChecking(false); axios.get(`${API}/me`, { headers: authHeaders() }).then(r => setSession(r.data)).catch(() => localStorage.removeItem("docflow_token")).finally(() => setChecking(false)); }, []);
-  const logout = () => { localStorage.removeItem("docflow_token"); setSession(null); };
+  const logout = useCallback(() => { localStorage.removeItem("docflow_token"); setSession(null); }, []);
   if (checking) return <div className="loading-screen"><div className="loader-mark">DF</div><span>Opening your workspace…</span></div>;
   return session ? <AppShell session={session} onLogout={logout} /> : <Auth onAuthed={setSession} />;
 }

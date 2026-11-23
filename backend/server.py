@@ -25,6 +25,7 @@ from starlette.middleware.cors import CORSMiddleware
 from extraction import ANALYSIS_VERSION, analyze_pages, failure_result, unsupported_result
 from exports import CSV_FILES, build_datasets, slug, to_csv, to_json, to_xlsx, to_zip
 from notifications import EmailUnavailable, group_complete_email, send_email
+from upload_limits import read_upload_limited
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
@@ -325,16 +326,16 @@ async def upload_file(group_id: str, file: UploadFile = File(...), relative_path
     if group.get("upload_complete"): raise HTTPException(409, "This upload group is closed. Start a new upload to add more files.")
     name = PurePosixPath((file.filename or "document").replace("\\", "/")).name or "document"
     path = clean_path(relative_path, name)
-    content = await file.read()
+    content, size, too_large = await read_upload_limited(file, MAX_FILE_SIZE)
     extension = extension_of(name)
     if not content:
         docs = [await create_document(user, group, name, path, None, 0, failure_result("The file is empty.", "Check the original file and upload it again.", "empty_file"))]
+    elif too_large:
+        docs = [await create_document(user, group, name, path, None, size, failure_result("The file is larger than 25 MB.", "Split or compress the document and upload it again.", "file_too_large"))]
     elif extension == "zip":
         docs = await ingest_zip(user, group, name, path, content)
-    elif len(content) > MAX_FILE_SIZE:
-        docs = [await create_document(user, group, name, path, None, len(content), failure_result("The file is larger than 25 MB.", "Split or compress the document and upload it again.", "file_too_large"))]
     else:
-        docs = [await create_document(user, group, name, path, content, len(content))]
+        docs = [await create_document(user, group, name, path, content, size)]
     await db.audit_logs.insert_one({"id": str(uuid.uuid4()), "workspace_id": user["workspace_id"], "actor_id": user["id"], "action": "document.uploaded", "upload_group_id": group_id, "file": path, "documents": len(docs), "created_at": now_iso()})
     return {"documents": docs}
 
