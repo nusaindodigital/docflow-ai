@@ -11,6 +11,14 @@ if (menuButton && nav) {
     menuButton.setAttribute("aria-expanded", "false");
     menuButton.setAttribute("aria-label", "Open navigation");
   }));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && nav.classList.contains("open")) {
+      nav.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open navigation");
+      menuButton.focus();
+    }
+  });
 }
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
