@@ -16,6 +16,6 @@ This directory is intentionally separate from the React customer application in 
 The primary calls to action link to `https://app.docflow.id`. The app currently opens its sign-in screen; users can switch to account creation from that screen.
 
 ## Product claims
-The copy is intentionally limited to the currently evidenced workflow: batch upload of PDF invoices, per-document processing status/review, and CSV export. It does not claim OCR for scanned PDFs, AI extraction, universal invoice compatibility, guaranteed accuracy, certifications, or unsupported security controls.
+The copy is intentionally limited to the currently evidenced workflow: batch upload of PDF invoices, per-document processing status/review, and XLSX, CSV, JSON, and ZIP export. It does not claim OCR for scanned PDFs, AI extraction, universal invoice compatibility, guaranteed accuracy, certifications, or unsupported security controls.
 
 Before publishing, verify the exact live production app capabilities and replace this note if product behavior changes.
