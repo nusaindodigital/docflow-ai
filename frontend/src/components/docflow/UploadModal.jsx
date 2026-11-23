@@ -15,9 +15,9 @@ export const UploadModal = ({ onClose, onDone, group: resumeGroup }) => {
   const [skipped, setSkipped] = useState(0);
   const [selectionWarnings, setSelectionWarnings] = useState([]);
   const add = (list) => {
-    const incoming = Array.from(list);
-    const supported = incoming.filter(file => !getUploadFileIssue(file));
-    const unsupported = incoming.filter(file => getUploadFileIssue(file));
+    const evaluated = Array.from(list).map(file => ({ file, issue: getUploadFileIssue(file) }));
+    const supported = evaluated.filter(item => !item.issue).map(item => item.file);
+    const unsupported = evaluated.filter(item => item.issue).map(item => item.file);
     setFiles(prev => [...prev, ...supported.filter(f => !prev.some(p => pathOf(p) === pathOf(f)))]);
     if (unsupported.length) {
       const names = unsupported.slice(0, 3).map(file => pathOf(file)).join(", ");
